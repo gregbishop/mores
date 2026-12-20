@@ -1,0 +1,21 @@
+{
+  "name": "Home or a new life",
+  "draft": {
+    "config_id": "competing-goals",
+    "settings": {
+      "run.years": 120
+    }
+  },
+  "geography": {
+    "mode": "saved",
+    "world": "worldengine-seed-17/world.npz"
+  },
+  "limits": {
+    "max_minutes": 8,
+    "max_storage_mb": 256
+  },
+  "stories": {
+    "max_candidates": 5,
+    "window_years": 120
+  }
+}

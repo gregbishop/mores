@@ -1,0 +1,60 @@
+[project]
+name = "mores"
+version = "0.1.0"
+description = "cultural evolution simulator — axelrod dissemination with prestige bias"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "readme.md"
+dependencies = [
+    "numpy==2.5.2",
+    "fastapi==0.141.1",
+    "uvicorn[standard]==0.52.3",
+    "psycopg[binary]==3.3.4",
+    "pillow==13.0.0",
+]
+
+[project.scripts]
+mores = "mores.cli:main"
+
+[dependency-groups]
+audio = [
+    "en-core-web-sm==3.8.0",
+    "kokoro==0.9.4",
+    "soundfile==0.14.0",
+]
+dev = [
+    "hatchling==1.32.4",
+    "pytest==9.1.1",
+    "httpx==0.28.1",
+    "httpx2==2.12.0",
+    "soundfile==0.14.0",
+]
+
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mores"]
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "mores", "web", "config", "migrations", "queries", "scripts", "tests",
+    "docs/runbooks", "docs/workshop-operations.md", "docs/living-world-ideas.md",
+    "integrations", "workflows", "tools", ".github", ".gitignore", ".dockerignore",
+    ".env.example", ".python-version", "LICENSE", "readme.md", "pyproject.toml",
+    "uv.lock", "requirements-docker.txt",
+]
+exclude = [
+    "/config/worlds", "/docs/plans", "/docs/decisions", ".env", ".env.*",
+    "!.env.example", ".secrets", "*.pem", "*.key", "*.p12", "*.pfx",
+    "AGENTS.md", "CLAUDE.md", ".agents", ".claude", ".codex",
+    "__pycache__", "*.py[cod]", ".venv", "venv", "node_modules", ".DS_Store",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

@@ -1,0 +1,33 @@
+{
+  "name": "The living riverlands — 500 years",
+  "draft": {
+    "settings": {
+      "run.seed": 20260817,
+      "run.years": 500,
+      "weather.enabled": true,
+      "weather.regional": true,
+      "ecology.enabled": true,
+      "ecology.society_enabled": true,
+      "ecology.biodiversity_enabled": true,
+      "ecology.food_trade_capacity": 0.18,
+      "ecology.food_trade_price": 0.06,
+      "ecology.irrigation_cost": 0.03,
+      "ecology.food_conflict_pressure": 0.04,
+      "ecology.pest_pressure": 0.35,
+      "ecology.crop_disease_pressure": 0.25,
+      "trade.enabled": true
+    }
+  },
+  "geography": {
+    "mode": "saved",
+    "world": "worldengine-seed-17-detailed/world.npz"
+  },
+  "limits": {
+    "max_minutes": 480,
+    "max_storage_mb": 4096
+  },
+  "stories": {
+    "max_candidates": 5,
+    "window_years": 50
+  }
+}

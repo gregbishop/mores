@@ -1,0 +1,70 @@
+# Controlled stress scenario: deliberately frequent founding and costly wars.
+# These override a supplied full config; this is not a natural-world calibration.
+# Run scripts/create_community_scenario.py --help for the bounded search command.
+[population]
+initial_settlements = 4
+initial_agents_per_settlement = 40
+birth_rate = 0.18
+death_rate_base = 0.025
+death_rate_old = 0.12
+infant_mortality = 0.08
+old_age = 50
+max_age = 75
+
+[culture]
+interactions_per_agent = 2.0
+
+[settlements]
+carrying_capacity = 80
+founding_threshold = 0.35
+founding_rate = 0.45
+founding_party = 8
+founding_distance = [4.0, 12.0]
+min_separation = 2.0
+max_settlements = 16
+wealth_per_capita = 0.05
+
+[war]
+rate = 0.025
+range = 64.0
+losses = 0.8
+tribute = 0.25
+
+[migration]
+rate = 0.025
+range = 24.0
+
+[alliance]
+rate = 0.0
+
+[secession]
+rate = 0.0
+
+[weather]
+enabled = false
+regional = false
+
+[trade]
+enabled = false
+
+[ecology]
+enabled = true
+society_enabled = true
+biodiversity_enabled = true
+grid_side = 8
+crop_area_per_person = 0.12
+
+[community]
+enabled = true
+memories_enabled = true
+factions_enabled = true
+rituals_enabled = true
+breeding_enabled = true
+resettlement_enabled = true
+return_min_years = 1
+return_distance = 64.0
+festival_interval = 5
+
+[history]
+enabled = false
+census_every = 5

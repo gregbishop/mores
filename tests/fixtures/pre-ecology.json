@@ -1,0 +1,100 @@
+{
+  "painter": {
+    "sha256": "9c2a9e314f16743a0da7dbdf899566f62f0ee41674443cf8358257b4d08eb177",
+    "year": 40,
+    "population": 160,
+    "settlements": 4,
+    "fields": {
+      "tracker": [
+        "_absent_since",
+        "_arrivals",
+        "_dominant",
+        "_majority",
+        "_pending",
+        "_present",
+        "_recent_conquest",
+        "_recent_mutation",
+        "_recent_wave",
+        "_seen_settlements",
+        "_similarity",
+        "_year",
+        "capacity",
+        "dims",
+        "names"
+      ],
+      "events": [
+        "alliance_ends",
+        "alliances",
+        "births",
+        "born",
+        "conquests",
+        "copied",
+        "copies",
+        "deaths",
+        "died",
+        "disease",
+        "eras",
+        "extinctions",
+        "foundings",
+        "interactions",
+        "migrations",
+        "moved",
+        "mutated",
+        "mutations",
+        "routes",
+        "secessions",
+        "weather",
+        "year"
+      ]
+    }
+  },
+  "elevation": {
+    "sha256": "575ca1cd0da2f2136f27c7cc635da0b40c24ee85a13ba0f754d2094db3fb7e77",
+    "year": 40,
+    "population": 134,
+    "settlements": 4,
+    "fields": {
+      "tracker": [
+        "_absent_since",
+        "_arrivals",
+        "_dominant",
+        "_majority",
+        "_pending",
+        "_present",
+        "_recent_conquest",
+        "_recent_mutation",
+        "_recent_wave",
+        "_seen_settlements",
+        "_similarity",
+        "_year",
+        "capacity",
+        "dims",
+        "names"
+      ],
+      "events": [
+        "alliance_ends",
+        "alliances",
+        "births",
+        "born",
+        "conquests",
+        "copied",
+        "copies",
+        "deaths",
+        "died",
+        "disease",
+        "eras",
+        "extinctions",
+        "foundings",
+        "interactions",
+        "migrations",
+        "moved",
+        "mutated",
+        "mutations",
+        "routes",
+        "secessions",
+        "weather",
+        "year"
+      ]
+    }
+  }
+}

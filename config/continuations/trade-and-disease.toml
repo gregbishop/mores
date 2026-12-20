@@ -1,0 +1,10 @@
+# Branch conditions for an existing world; the original record stays intact.
+[trade]
+enabled = true
+range = 20.0
+settlement_attraction = 0.75
+
+[disease]
+enabled = true
+initial_cases = 1
+spillover_rate = 0.001

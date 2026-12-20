@@ -1,0 +1,380 @@
+# mores — every tuning knob lives in this file.
+# see readme.md, "trait geometry", before changing the dimensions below:
+# the SHAPE of the trait set changes the model's behaviour, not just its detail.
+
+[run]
+seed = 20260907
+years = 1000          # one tick = one year
+report_every = 100    # a century
+label = "cyberpunk"
+
+[world]
+width = 64.0
+height = 64.0
+interaction_radius = 8.0   # how far a settlement's cultural contact reaches
+initial_culture = "per_settlement"  # "random" (cultures must form) | "per_settlement" (start pre-formed)
+
+[terrain]
+generator = "elevation"      # "painter" (phase-2 bands + voronoi) or
+                             # "elevation" (phase-7 fBm world: real coasts,
+                             # rivers from flow accumulation). same tables,
+                             # same read interface, per-run choice. old runs
+                             # keep their painted regions.
+sites = 12                   # painter: voronoi zones away from the coast and river
+river_halfwidth = 3.0        # painter: 0 disables the river-valley band
+coast_halfwidth = 5.0        # painter: 0 disables the coastal band
+kinds = ["plain", "forest", "uplands", "marsh"]
+land_fraction = 0.85         # elevation: sea level leaves this share of cells dry
+river_share = 0.02           # elevation: top share of land by flow accumulation
+upland_share = 0.2           # elevation: highest share of land becomes uplands
+forest_share = 0.35          # elevation: wettest share of remaining land
+marsh_share = 0.08           # elevation: wettest share of low-lying land
+
+[population]
+initial_settlements = 8
+initial_agents_per_settlement = 40
+fertile_age = [16, 45]
+birth_rate = 0.075          # per fertile agent per year, before crowding
+death_rate_base = 0.012
+death_rate_old = 0.09
+infant_mortality = 0.15
+old_age = 55
+max_age = 90
+crowding_exponent = 6.0     # how sharply births fall off near carrying capacity
+crowding_mortality = 0.25   # extra death rate per unit of overshoot
+
+[culture]
+interactions_per_agent = 25.0
+homophily = 1.0             # exponent on cultural overlap. 1.0 = pure axelrod;
+                            # >1 people only mix with the very similar (hard
+                            # borders); <1 they tolerate difference (mixing).
+mutation_rate = 0.0002      # per agent per dimension per year — SEE README, has a ceiling
+inheritance_drift = 0.01    # per dimension, when a child inherits
+prestige_weight = 0.6       # 0.0 = pure axelrod; multiplies overlap, never adds to it
+prestige_population_weight = 1.0
+prestige_wealth_weight = 1.0
+prestige_victory_weight = 1.5
+prestige_age_weight = 0.3
+foreign_contact_rate = 0.005 # share of interactions reaching another settlement
+subjugation_bias = 2.5      # extra pull toward a conqueror's culture
+subjugation_pull = 0.5      # chance a subject's foreign contact is with its conqueror
+subjugation_years = 60      # conquest shifts culture over decades, not instantly
+open_novelty = true         # mutation MINTS new variants with parent pointers.
+                            # false = closed value set, where loss is impossible
+                            # and "reinvention" is just a re-roll collision.
+trait_effects = true        # values with declared effects (see the trait set
+                            # below) genuinely change behaviour: each
+                            # settlement's disposition is multiplied by its
+                            # dominant values' effects, so customs are
+                            # selected on and culture has consequences.
+                            # false restores pure axelrod + config dispositions.
+
+[settlements]
+carrying_capacity = 160
+founding_threshold = 0.7    # fraction of capacity that makes a daughter possible
+founding_rate = 0.05
+founding_party = 20
+founding_distance = [4.0, 14.0]
+min_separation = 3.0
+max_settlements = 120       # a cap on settlements EVER, not alive at once —
+                            # slots are never reused, so a low cap silently
+                            # freezes all founding (and secession) once the
+                            # world has churned through it (~year 450 at 60)
+trade_rate = 0.02
+trade_gain = 4.0
+trade_accounting = "per_pair_v1" # credit every completed pair; absent means legacy
+wealth_per_capita = 0.02
+wealth_decay = 0.02
+
+[war]
+rate = 0.002                # per neighbouring pair per year
+range = 16.0
+losses = 0.12               # share of the loser's population killed
+tribute = 0.25              # share of the loser's wealth taken
+strength_wealth_weight = 0.5
+
+[migration]
+rate = 0.004                # per agent per year
+range = 20.0
+
+[weather]
+# seeded climate over the elevation terrain: a slow drought/rain cycle scales
+# carrying capacity by local moisture (dry places swing hardest, both ways),
+# migrants weigh destinations by the year's conditions, founders prefer wet
+# ground, and the crossings become events — drought, drought broken, flood.
+enabled = true              # requires [terrain].generator = "elevation"
+amplitude = 0.35            # peak capacity swing at full vulnerability
+period_years = 60           # dominant climate cycle; a faster one overlays it
+drought_threshold = -0.55   # climate index at or below this = drought
+flood_threshold = 0.75      # at or above this the river valleys flood
+flood_losses = 0.04         # share of a flooded settlement lost to the river
+
+[advancement]
+occupation_regression = true # conquest can impose lower-tier crafts; legacy records preserve their older rule
+# earned eras (phase 10): a mint on a craft dimension is usually a new way,
+# but sometimes a BETTER way — tier + 1 — where the settlement has earned it.
+# tiers spread, die and are imposed like any custom; the era is the floor of
+# a settlement's dominant craft tiers, and it feeds capacity and war, so
+# advancement is selected for. the ladder below is presentation data: the
+# engine only ever sees tier numbers.
+enabled = true
+# tuned 2026-08-28 (measured, seed 7, 2000-year sweeps): knowledge spreads
+# world-wide fast (contact + the ratchet), so the WORLD's era pace ~= the
+# global rate of breakthroughs that ESTABLISH — most die with their one
+# holder like any mint. 0.03 hit tier 19 by year 750; 0.0005 with harder
+# gates stalled at era 2 for 2000 years; 0.005 reached starfaring by year
+# 975. 0.001 gives a long mudbrick antiquity (era 1 ~year 700), then eras
+# accelerating as capacity feedback ignites — ages compress, like history.
+breakthrough_chance = 0.001     # base odds a craft mint advances, at full readiness
+breakthrough_population = 200   # population for full readiness; below, linear falloff
+breakthrough_wealth = 100       # wealth for full readiness; hamlets stall
+craft_lead_max = 2              # no craft outruns the era floor by more than this
+tier_cap = 2                    # the ladder's top rung — the starfaring age is
+                                # the summit, not a waystation to unnamed tiers
+capacity_per_tier = 0.15        # each era tier raises the carrying ceiling 15%
+war_strength_per_tier = 0.10    # and the better-knowing side hits 10% harder per tier
+
+[[advancement.eras]]
+name = "the salvage districts"
+style = "dense districts of repaired concrete, visible cables, communal workshops and improvised electronics"
+vocabulary = "relay, salvage, commons, repair, cable"
+
+[[advancement.eras]]
+name = "the fabrication commons"
+style = "distributed fabrication workshops, printed housing components and public mesh networks"
+vocabulary = "fabricator, mesh, licence, pattern, node"
+
+[[advancement.eras]]
+name = "the living networks"
+style = "grown materials and adaptive civic networks integrated into inhabited city districts"
+vocabulary = "bioassembly, symbiont, archive, collective"
+
+[alliance]
+# marriage diplomacy: neighbouring settlements may seal a term-limited pact by
+# marrying their highest-standing people across it. the pact suppresses war
+# between the pair and leans their foreign contact toward each other.
+rate = 0.01                 # per eligible neighbouring pair per year; 0 disables
+                            # the whole layer and restores the old rng stream
+years = 50                  # a pact lapses when the married generation would be gone
+war_suppression = 0.1       # multiplier on the allied pair's war rate — suppresses,
+                            # never zeroes, because in-laws still fall out
+contact_pull = 0.3          # chance an ally's foreign contact goes to the ally
+
+[secession]
+# a settlement whose cohesion stays below the threshold long enough can lose
+# its coherent minority: the people sharing fewer than half their customs with
+# the majority walk out and found a settlement, peacefully or not.
+rate = 0.25                 # per eligible settlement-year once sustained; 0 disables
+cohesion_threshold = 0.8    # cohesion below this counts as discontent. calibrated
+                            # to the observed distribution: settled cohesion runs
+                            # ~0.97 median, and sustained dips below 0.8 happen
+                            # only in subjugated settlements pulled toward their
+                            # conqueror — exactly the story secession should tell
+years = 8                   # discontent must run this many consecutive years —
+                            # measured streaks under occupation reach ~21 years
+min_faction = 12            # the walkout — and the remainder — must each still
+                            # be a settlement; armed factions run 8–25 people
+civil_war_chance = 0.3      # chance the parting turns violent (war losses both sides)
+
+[disposition]
+# founding temperaments — multipliers on existing rates, 1.0 = no effect.
+# resolved once per settlement at creation; daughters inherit their line's,
+# and conquest never changes them. per-settlement overrides key on the
+# INITIAL settlement index, e.g.:
+#   [disposition.overrides.0]
+#   aggression = 1.5
+aggression = 1.0            # war rate for pairs where this line is the attacker
+openness = 1.0              # foreign contact rate; also softens (>1) or
+                            # hardens (<1) homophily for this line's people
+industriousness = 1.0       # trade gain and per-capita wealth
+wanderlust = 1.0            # outbound migration and colony founding
+
+[disposition.overrides]     # per-founding-settlement tables; empty = all default
+
+[history]
+copy_sampling = "independent_v1" # sampling never changes physical randomness; absent means legacy
+enabled = false             # or pass --log; needs MORES_DATABASE_URL
+life_events = true          # one row per birth and per death
+census_every = 25           # years between culture censuses; 0 = never
+agent_trait_sample = 0.0    # fraction of INDIVIDUAL trait copies to log.
+                            # 1.0 is ~100M rows for a 2000-year run and makes
+                            # the run insert-bound. settlement-level changes are
+                            # always logged and answer the spread questions.
+flush_years = 50            # years buffered before a COPY
+
+[narrative]
+# thresholds that decide when something counts as a narratable EVENT.
+# these are editorial choices, not physics — a custom doesn't become "the
+# majority" at any particular share, we decide it does here.
+enabled = true
+majority_threshold = 0.5      # share of a settlement holding a value
+divergence_threshold = 0.35   # similarity below which two cultures have parted
+convergence_threshold = 0.75  # similarity above which they've become one
+generation_years = 25
+mutation_survival_generations = 4   # a mutation still held after 4×25 years
+migration_wave_share = 0.04   # influx as a share of population to count as a wave
+migration_wave_minimum = 6    # ...and this many people, so 2 travellers aren't "a wave"
+wave_window_years = 10        # arrivals accumulate over this long — migration is a trickle
+wave_cause_years = 12         # a wave is a moment; occupation is a condition
+recent_cause_years = 30       # how long a conquest still counts as the cause
+extinction_confirm_years = 25 # a value must stay gone this long to count as extinct
+principals_per_settlement = 3 # top-standing people recorded per settlement per event
+extinction_min_establishment = 5 # a variant must once have had this many holders
+                              # to be worth reporting as extinct
+
+[flavor]
+# the post-hoc pass that turns structural output into names and prose.
+# NEVER runs during a tick — `mores flavor run` reads a finished run.
+provider = "local"          # local by default; cloud is an explicit scratch override
+model = "gemma-3-27b"
+endpoint = "http://127.0.0.1:1234/v1"   # only used by the local provider
+disable_thinking = true     # local reasoning models otherwise spend the whole
+                            # output budget thinking and truncate the json
+# retuned 2026-08-30 for run-6 scale (334 lineages, ~24k variants — 5-10x
+# any prior world): at 24/8000 the pass burned 37% of calls on retries,
+# abandoned 83 batches for voice drift, and hit the output ceiling.
+# smaller batches hold the voice better; the larger budget stops mid-batch
+# truncation.
+batch_size = 12             # variants named per request
+max_tokens = 16000
+min_peak_holders = 5        # a variant needs this many practitioners to be worth naming
+max_disobedient_share = 0.34 # stop if more than this share of a batch's names use
+                            # sounds the culture's profile says it does not use
+story_events_max = 120      # a story section's fact sheet keeps only the
+                            # heaviest events (0 = uncapped); 1,766 in one
+                            # window outlived the provider timeout as prompt
+min_consonants = 8          # a voice profile with fewer usable consonants is
+                            # regenerated: too thin a sound-world makes every
+                            # name a near-anagram, and names start colliding
+voice_attempts = 2          # fresh samples allowed for a usable voice profile.
+                            # retries RESAMPLE rather than argue: quoting the
+                            # faults back degraded the next answer every time
+taken_names_shown = 60      # names quoted back to a culture as already-used, so
+                            # collisions are prevented rather than retried
+narration_batch_size = 8    # events per narration request; each carries its
+                            # causes and detail, so the prompt is dense
+chronicle_per_type = 8      # events kept per type per chronicle window — 50 years
+                            # of the reference run hold 1,940 narratable events
+documentary_sections = 6    # sections a documentary script window is split into;
+                            # one voice-over paragraph per section
+min_figure_events = 10      # events a figure must have LED to be named. the
+                            # reference run has 10,663 principals; this cuts the
+                            # cast to ~930, about fifteen per settlement
+kin_figure_events = 3       # a figure kin-linked to an already-named one earns a
+                            # name at this bar: founders earn it, heirs inherit it
+taken_figure_names_shown = 120  # figures collide more readily than customs, so
+                            # more of the spent list is quoted back per batch
+rename_similarity = 0.5     # a settlement renames when its census similarity to
+                            # the snapshot at its last naming drops below this:
+                            # the same name worn by changed speech, a sound
+                            # shift rather than a new word
+name_fallback_attempts = 512 # bounded dictionary-checked syllable search after imposed-name retries fail
+language_similarity_threshold = 0.5 # speech divergence marker from recorded sound overlap, not a comprehension test
+max_renames = 3             # renames per settlement per run; more reads as noise
+festivals_per_line = 3      # strongest remembered founding, conquest and custom
+                            # per line, generated and cached by `flavor names`
+myth_horizon_years = 100    # remembered events this recent stay exactly true
+myth_deep_years = 400       # older events may become fully mythologized
+description_batch_size = 5  # customs described per request; each answer is a
+                            # paragraph, not two words
+portrait_year = 650         # the year material profiles and portraits are drawn at
+input_per_mtok = 5.0        # list prices, only used for the pre-flight estimate
+output_per_mtok = 25.0
+
+[monuments]
+# what the chronicle leaves standing — editorial reading-surface choices,
+# stored on the run so an old surface re-renders the same way.
+mass_grave_killed = 12      # conquest deaths that earn the losers a mass grave
+shown_per_settlement = 8    # monuments listed before the rest are counted
+ruin_sight_radius = 12.0    # how far a ruin is visible to its neighbours
+
+[measurement]
+# these change what the reported numbers MEAN, not what the world does
+region_similarity = 0.75    # overlap at which two settlements count as one region
+overlap_sample = 6000       # pairs sampled for within/between overlap
+
+[stream]
+host = "127.0.0.1"          # local only
+port = 8765
+years_per_second = 4.0      # how fast the world advances while watching
+years_per_frame = 1         # emit one frame per N simulated years
+history_years = 2000        # frames kept for scrubbing back
+
+# --------------------------------------------------------------------------
+# what settlements build. optional. trait NAMES appear here because this file
+# is data — the engine never sees them, only the state payload resolves them.
+# a client is told a structure's type and orientation as trait values
+# ("turf", "skyward"); what those look like is the client's business.
+# --------------------------------------------------------------------------
+
+[[structures]]
+kind = "dwelling"
+per_people = 25
+type_from = "habitat_material"
+orientation_from = "network_topology"
+
+[[structures]]
+kind = "network_hub"
+per_people = 120
+type_from = "allegiance"
+orientation_from = "network_topology"
+
+# --------------------------------------------------------------------------
+# the trait set. add, remove or reshape dimensions freely — no code changes.
+# 6-8 dimensions with 5-10 values each is the intended operating range.
+# --------------------------------------------------------------------------
+
+# A separate modern world. Dimensions remain data; the engine is unchanged.
+[[traits.dimensions]]
+name = "habitat_material"
+craft = true
+values = ["salvaged_concrete", "printed_ceramic", "container_steel", "living_polymer", "recycled_glass"]
+
+[[traits.dimensions]]
+name = "fabrication"
+craft = true
+values = ["repair_collective", "desktop_fabricator", "licensed_foundry", "bioassembly", "scrap_smelter"]
+
+[[traits.dimensions]]
+name = "network_topology"
+values = ["neighbour_mesh", "corporate_spine", "air_gapped_enclave", "public_relay", "mobile_nodes"]
+
+[[traits.dimensions]]
+name = "data_custom"
+values = ["open_archive", "encrypted_commons", "memory_tithe", "ephemeral_identity", "witness_ledger"]
+
+[[traits.dimensions]]
+name = "allegiance"
+values = ["neighbourhood_union", "corporate_house", "repair_guild", "ancestor_archive", "free_port"]
+
+[[traits.dimensions]]
+name = "augmentation_custom"
+values = ["visible_prosthetics", "concealed_implants", "unaltered_body", "shared_sensors", "grown_replacements"]
+
+[[traits.dimensions]]
+name = "exchange_rite"
+values = ["gift_mesh", "reputation_credit", "ration_contract", "anonymous_barter", "mutual_aid"]
+
+[[traits.dimensions]]
+name = "kinship_rule"
+values = ["chosen_household", "inherited_license", "care_collective", "clonal_line", "apprentice_family"]
+
+[trade]
+enabled = true # terrain routes link the districts
+range = 20.0 # maximum accumulated terrain path cost
+slope_cost = 8.0 # cost per unit elevation change along each step
+forest_cost = 1.4
+marsh_cost = 2.0
+river_cost = 0.7 # river travel costs less than plain terrain
+sea_cost = 3.0
+settlement_attraction = 0.75 # districts favour existing transport corridors
+
+[disease]
+enabled = true # public-health shocks follow district contact
+transmission = 1.2 # annual local infection pressure at full prevalence
+foreign_transmission = 0.12 # imported pressure averaged over reachable neighbours
+initial_cases = 1
+spillover_rate = 0.001 # chance per living settlement per year of one new introduction
+duration = 3 # years until a case recovers or dies
+immunity_years = 15
+mortality = 0.08 # fatality probability, decided once at the end of infection

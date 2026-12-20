@@ -1,0 +1,37 @@
+[
+  {
+    "seed": 0,
+    "id": 0,
+    "name": "Bababa"
+  },
+  {
+    "seed": 42,
+    "id": 2,
+    "name": "Halnalqua"
+  },
+  {
+    "seed": 42,
+    "id": 5,
+    "name": "Torbirjor"
+  },
+  {
+    "seed": 123,
+    "id": 31,
+    "name": "Darbiryoris"
+  },
+  {
+    "seed": 20260817,
+    "id": 23,
+    "name": "Darelnalgal"
+  },
+  {
+    "seed": 20260817,
+    "id": 27,
+    "name": "Darulyorsar"
+  },
+  {
+    "seed": 20260817,
+    "id": 1000,
+    "name": "Dardornalbajor"
+  }
+]

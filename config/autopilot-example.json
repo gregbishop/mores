@@ -1,0 +1,26 @@
+{
+  "name": "The river kingdoms",
+  "draft": {
+    "settings": {
+      "run.seed": 42,
+      "run.years": 1000,
+      "weather.enabled": true,
+      "weather.regional": true
+    }
+  },
+  "geography": {
+    "mode": "generate",
+    "seed": 42,
+    "size": 1024,
+    "plates": 10,
+    "km_per_cell": 1.25
+  },
+  "limits": {
+    "max_minutes": 480,
+    "max_storage_mb": 4096
+  },
+  "stories": {
+    "max_candidates": 5,
+    "window_years": 50
+  }
+}

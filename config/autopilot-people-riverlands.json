@@ -1,0 +1,45 @@
+{
+  "name": "The burdened riverlands \u2014 200 years",
+  "draft": {
+    "settings": {
+      "run.seed": 20260908,
+      "run.years": 200,
+      "weather.enabled": true,
+      "weather.regional": true,
+      "ecology.enabled": true,
+      "ecology.society_enabled": true,
+      "ecology.biodiversity_enabled": true,
+      "trade.enabled": true,
+      "community.enabled": true,
+      "community.memories_enabled": true,
+      "community.factions_enabled": true,
+      "community.rituals_enabled": true,
+      "community.breeding_enabled": true,
+      "community.resettlement_enabled": true,
+      "community.memory_war_pressure": 0.02,
+      "community.memory_half_life": 120,
+      "community.festival_interval": 12,
+      "community.breeding_rate": 0.015,
+      "community.return_distance": 24,
+      "community.return_min_years": 12,
+      "life.enabled": true,
+      "life.households_enabled": true,
+      "life.obligations_enabled": true,
+      "life.leadership_enabled": true,
+      "life.construction_enabled": true,
+      "life.occupation_enabled": true
+    }
+  },
+  "geography": {
+    "mode": "saved",
+    "world": "worldengine-seed-17-detailed/world.npz"
+  },
+  "limits": {
+    "max_minutes": 30,
+    "max_storage_mb": 4096
+  },
+  "stories": {
+    "max_candidates": 5,
+    "window_years": 50
+  }
+}

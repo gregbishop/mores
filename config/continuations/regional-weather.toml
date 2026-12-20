@@ -1,0 +1,7 @@
+# Apply with `mores continue --changes` to start regional weather in a saved world.
+[weather]
+enabled = true
+regional = true
+regional_variability = 0.65
+seasonal_amplitude = 0.2
+spatial_scale = 0.25

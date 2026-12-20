@@ -1,0 +1,88 @@
+# Controlled paired homecoming study, not a natural-world calibration.
+# Override a full imported-world config with scripts/create_life_scenario.py.
+# Frequent local weather swings and short grain deadlines seek real hardship,
+# homecomings, finite host restrictions and creditor road disputes. No outcome
+# is guaranteed and the saved evidence lists any criteria that were not reached.
+[population]
+initial_settlements = 6
+initial_agents_per_settlement = 28
+birth_rate = 0.10
+death_rate_base = 0.012
+
+[culture]
+interactions_per_agent = 2.0
+
+[settlements]
+carrying_capacity = 65
+founding_rate = 0.025
+founding_party = 8
+max_settlements = 12
+wealth_per_capita = 0.08
+
+[war]
+rate = 0.006
+losses = 0.12
+tribute = 0.15
+
+[migration]
+rate = 0.006
+range = 24.0
+
+[alliance]
+rate = 0.0
+
+[secession]
+rate = 0.0
+
+[weather]
+enabled = true
+regional = true
+amplitude = 0.85
+period_years = 16
+regional_variability = 0.9
+seasonal_amplitude = 0.25
+
+[trade]
+enabled = false
+
+[ecology]
+enabled = true
+society_enabled = true
+biodiversity_enabled = true
+grid_side = 8
+crop_area_per_person = 0.045
+storage_years = 0.35
+
+[community]
+enabled = true
+rituals_enabled = false
+resettlement_enabled = true
+
+[life]
+homecoming_enabled = true
+homecoming_wait_years = 2
+homecoming_patience = 40
+relationships_enabled = true
+knowledge_enabled = true
+enabled = true
+households_enabled = true
+obligations_enabled = true
+leadership_enabled = true
+construction_enabled = true
+occupation_enabled = true
+nutrition_decline = 0.20
+nutrition_recovery = 0.18
+refuge_threshold = 0.72
+refuge_distance = 32.0
+return_years = 8
+aid_capacity = 0.35
+aid_distance = 32.0
+loan_term = 3
+debt_grace = 2
+project_years = 6
+construction_labor = 0.12
+maintenance = 0.005
+
+[history]
+enabled = false
+census_every = 5

@@ -1,0 +1,7 @@
+{
+  "name": "Trying to get home",
+  "draft": {"config_id": "homecoming", "settings": {"run.years": 100}},
+  "geography": {"mode": "saved", "world": "worldengine-seed-17/world.npz"},
+  "limits": {"max_minutes": 8, "max_storage_mb": 256},
+  "stories": {"max_candidates": 5, "window_years": 100}
+}

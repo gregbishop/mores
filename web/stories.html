@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111918">
+  <title>Stories · Mores</title>
+  <link rel="stylesheet" href="world.css">
+  <link rel="stylesheet" href="stories.css">
+</head>
+<body id="stories-page">
+  <a class="skip-link" href="#story-title">Skip to the story</a>
+  <header class="topbar">
+    <a class="brand" href="/stories.html" aria-label="Mores stories"><span class="brand-mark" aria-hidden="true">◈</span> mores<span class="brand-divider"></span><span class="brand-context">Stories</span></a>
+    <nav aria-label="Main"><a href="/stories.html" aria-current="page">Stories</a><a href="/world.html">World workshop <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main class="stories-shell">
+    <header class="stories-heading">
+      <div><p class="eyebrow">LIVES IN A SHARED WORLD</p><h1 id="world-title">Stories from your worlds.</h1><p id="world-summary">Open a saved history and follow the people who lived it.</p></div>
+      <div class="stories-world-picker"><label for="story-world">Saved world</label><select id="story-world" disabled><option>Loading saved worlds…</option></select></div>
+    </header>
+    <dl id="world-facts" class="story-facts world-facts"></dl>
+    <div class="stories-notice"><p id="stories-message" role="status" aria-live="polite"></p><button type="button" id="stories-retry" class="secondary" hidden>Try again</button></div>
+    <section id="stories-empty" class="stories-empty" hidden><h2>Your first story starts with a world.</h2><p>No completed story reports are available yet. In the Workshop, Autopilot can run a bounded history and keep its stories.</p><a href="/world.html">Open the World workshop →</a></section>
+    <div id="stories-layout" class="stories-layout" hidden>
+      <aside class="stories-shelf" aria-label="Choose a story">
+        <h2>The stories</h2>
+        <label for="story-search">Find a person, place or event</label><input id="story-search" type="search" placeholder="Search this world" autocomplete="off" disabled>
+        <label for="story-outcome-filter">Homecoming outcome</label><select id="story-outcome-filter" disabled><option value="">All stories</option><option value="returned">Return recorded</option><option value="settled">Settled elsewhere</option><option value="active">Still unresolved</option><option value="ended">Goal ended</option></select>
+        <p id="story-list-count" class="help" role="status"></p><ol id="story-list" class="story-list"></ol><button type="button" id="story-clear-filter" class="text-button" hidden>Clear filters</button>
+      </aside>
+      <div class="story-reading-area">
+        <p id="story-empty" class="stories-empty" hidden></p>
+        <article id="story-reader" class="story-reader" hidden aria-labelledby="story-title">
+          <header><p id="story-years" class="eyebrow"></p><h2 id="story-title" tabindex="-1"></h2><p id="story-summary" class="story-summary"></p></header>
+          <section id="story-outcome" class="story-outcome" hidden aria-labelledby="story-outcome-label"><div><h3 id="story-outcome-label"></h3><p id="story-outcome-year" class="help"></p></div><dl id="story-outcome-facts" class="story-facts"></dl></section>
+          <section aria-labelledby="story-timeline-title"><h3 id="story-timeline-title" class="eyebrow timeline-label">HOW IT UNFOLDED</h3><ol id="story-timeline" class="story-timeline"></ol></section>
+          <footer class="story-footer">
+            <div class="story-links"><a id="story-permalink">Link to this story</a><a id="story-download" download>Download world report</a><a id="story-workshop">Open this saved world →</a></div>
+            <details><summary>About the recorded evidence</summary><p>These are selected events from a simulation. Shared people or places connect a story; exact causal links appear in “Why it happened.”</p><ul id="story-evidence-notes"></ul></details>
+          </footer>
+        </article>
+      </div>
+    </div>
+  </main>
+  <dialog id="why-dialog" class="workshop-dialog why-dialog" aria-labelledby="why-title">
+    <header class="dialog-heading"><div><p class="eyebrow">FOLLOW THE RECORDED EVIDENCE</p><h2 id="why-title">Why it happened</h2></div><button type="button" class="icon-button" data-close="why-dialog" aria-label="Close event explanation">×</button></header>
+    <p id="why-message" class="dialog-message" role="status"></p><button id="why-retry" type="button" class="secondary evidence-retry" hidden>Retry explanation</button>
+    <div id="why-content" class="evidence-scroll" hidden>
+      <p id="why-citation" class="history-citation"></p><p id="why-event" class="why-event-copy"></p><p id="why-summary" class="why-summary"></p><p id="why-circumstance" class="help"></p>
+      <section class="evidence-section"><h3>Recorded contributions</h3><ul id="why-contributions" class="evidence-list"></ul></section>
+      <section class="evidence-section"><h3>How the mechanism worked</h3><ul id="why-mechanisms" class="evidence-list"></ul></section>
+      <section class="evidence-section"><h3>Recorded causal links</h3><ul id="why-links" class="evidence-list"></ul></section>
+      <section id="why-accounts-section" class="evidence-section" hidden><h3>What people remembered</h3><p class="help">These are attributed beliefs. The factual source remains separate.</p><div id="why-accounts"></div></section>
+      <section id="why-references-section" class="evidence-section" hidden><h3>Accounts &amp; source references</h3><p class="help">References connect accounts, traditions and places to their sources; they do not establish causation.</p><ul id="why-references" class="evidence-list"></ul></section>
+      <div class="evidence-columns"><section class="evidence-section"><h3>People</h3><ul id="why-people" class="evidence-list"></ul></section><section class="evidence-section"><h3>Places</h3><ul id="why-places" class="evidence-list"></ul></section></div>
+      <div id="why-map-panel" hidden><div class="evidence-toolbar"><p id="why-map-caption" class="help"></p><button type="button" id="why-fit" class="secondary">Fit world</button></div><div class="evidence-atlas why-atlas"><canvas id="why-map" tabindex="0" role="img" aria-label="Places named in this recorded event. The same places are listed above. Drag to pan; plus and minus zoom; Home fits the world."></canvas></div></div>
+      <section class="evidence-section"><h3>Evidence limits</h3><ul id="why-notes" class="evidence-list help"></ul></section>
+    </div>
+  </dialog>
+  <noscript><p class="stories-empty">Enable JavaScript to read saved stories and their source events.</p></noscript>
+  <script type="module" src="stories.js"></script>
+</body>
+</html>

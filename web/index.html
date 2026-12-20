@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mores</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a id="world-settings" href="world.html">World workshop ↗</a>
+
+<canvas id="map"></canvas>
+
+<div id="hud">
+  <div class="year-block">
+    <span class="label">year</span>
+    <span id="year">0</span>
+  </div>
+  <div class="stats">
+    <div><span id="agents">0</span><span class="label">people</span></div>
+    <div><span id="settlements">0</span><span class="label">settlements</span></div>
+    <div><span id="cultures">0</span><span class="label">cultures</span></div>
+  </div>
+</div>
+
+<div id="status"></div>
+
+<aside id="panel"></aside>
+
+<div id="controls">
+  <button id="play" aria-label="pause">❚❚</button>
+  <input id="scrub" type="range" min="0" max="0" step="0.01" value="0" aria-label="scrub through history">
+  <button id="live" class="on" title="jump to the present (L)">live</button>
+  <div class="speed">
+    <input id="rate" type="range" min="0" max="6" step="1" value="3" aria-label="speed">
+    <span id="rate-label">4×</span>
+  </div>
+</div>
+
+<p id="hint">click a settlement · space to pause · ← → to step · shift for a jump</p>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

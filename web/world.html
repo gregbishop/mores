@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111918">
+  <title>World workshop · Mores</title>
+  <link rel="stylesheet" href="world.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/world.html" aria-label="Mores world workshop"><span class="brand-mark" aria-hidden="true">◈</span> mores<span class="brand-divider"></span><span class="brand-context">World workshop</span></a>
+    <nav aria-label="Main"><a href="/stories.html" target="_blank" rel="noopener" aria-label="Read stories (opens a new tab)">Stories ↗</a><button type="button" id="open-autopilot" class="secondary" hidden>Autopilot</button><button type="button" id="open-library" class="secondary" hidden>Saved work</button><span class="local-tag"><i></i> Local simulation</span><a href="/index.html" class="viewer-link">Simulation viewer <span aria-hidden="true">↗</span><small>Separate simulation</small></a></nav>
+  </header>
+  <main class="workshop">
+    <aside class="sidebar" aria-label="World settings">
+      <div class="sidebar-title"><div><p class="eyebrow">BEFORE THE FIRST STORY</p><h1>Shape your world.</h1></div><button id="settings-toggle" class="icon-button mobile-only" aria-expanded="true" aria-controls="settings-content" aria-label="Collapse settings">−</button></div>
+      <div id="settings-content">
+        <p class="intro">Set the conditions. Let history unfold.</p>
+        <form id="settings-form">
+          <div class="settings-scroll">
+          <div class="world-picker"><label for="world-select">Starting geography</label><select id="world-select" disabled><option>Loading saved worlds…</option></select><p id="world-detail" class="help">WorldEngine terrain, biomes and waterways.</p><button type="button" id="open-generation" class="text-button" hidden>+ Create new geography</button><p id="draft-source" class="help" hidden></p></div>
+          <div id="settings-groups"></div>
+          <div class="field run-name"><label for="run-name">World / run name <span class="optional">optional</span></label><input id="run-name" name="run-name" type="text" maxlength="80" placeholder="Give this history a name" autocomplete="off"></div>
+          </div>
+          <div class="action-footer">
+          <div class="draft-note"><span id="draft-dot" class="draft-dot"></span><span id="draft-status">Working draft · not saved</span></div>
+          <div class="actions"><button type="button" id="save-settings" class="secondary" disabled>Save settings</button><button type="submit" id="run-simulation" class="primary" disabled>Start new run <span aria-hidden="true">↗</span></button></div>
+          <p class="help action-help" id="run-action-help">New runs start at year 0 with your draft settings, then continue in the background.</p>
+          <button type="button" id="setup-autopilot" class="autopilot-launch" hidden><span>Let Autopilot take it from here <span aria-hidden="true">↗</span></span><small>Geography → history → stories, with limits you choose.</small></button>
+          <div id="save-result" class="save-result" hidden></div>
+          </div>
+        </form>
+      </div>
+    </aside>
+    <section class="world-area" aria-label="Global map and simulation">
+      <div id="autopilot-banner" class="task-banner autopilot-banner" hidden><span id="autopilot-banner-text"></span><button type="button" id="view-autopilot" class="text-button">View Autopilot</button></div>
+      <div id="generation-banner" class="task-banner" hidden><span id="generation-banner-text"></span><button type="button" id="view-generation" class="text-button">View progress</button></div>
+      <div class="map-heading"><div><p class="eyebrow">YOUR WORLD, BEFORE IT BECOMES HISTORY</p><h2 id="map-title">Global atlas</h2></div><span class="badge" id="map-state">Draft preview</span></div>
+      <div class="map-toolbar">
+        <div class="layer-control"><label for="map-layer">Map layer</label><select id="map-layer"><option value="terrain">Terrain</option><option value="biome">Biomes</option><option value="temperature">Temperature</option><option value="precipitation">Rainfall</option><option value="moisture">Moisture</option><option value="capacity">Food capacity</option></select></div>
+        <div class="year-control"><label for="preview-year">Climate at year</label><input id="preview-year" type="number" min="0" max="100000" step="1" value="0"><button id="preview-button" class="secondary" disabled>Update preview</button></div>
+      </div>
+      <div class="atlas" id="atlas">
+        <canvas id="world-map" tabindex="0" role="img" aria-label="World atlas. Drag to pan, scroll or press plus and minus to zoom. Arrow keys pan; Enter inspects the centre; Home resets the view." aria-describedby="map-description"></canvas>
+        <div id="map-loading" class="map-loading"><span class="loading-symbol" aria-hidden="true">◈</span><span id="map-loading-text">Opening your atlas…</span></div>
+        <div id="map-resolution" class="map-resolution"></div>
+        <div class="north" aria-hidden="true"><span>N</span><svg viewBox="0 0 20 32"><path d="M10 1 18 28 10 23 2 28Z"/><path class="north-shade" d="M10 1 10 23 2 28Z"/></svg></div>
+        <div class="map-zoom" aria-label="Map navigation"><button id="zoom-in" class="icon-button" aria-label="Zoom in">+</button><button id="zoom-out" class="icon-button" aria-label="Zoom out">−</button><button id="zoom-reset" class="icon-button" aria-label="Fit whole world" title="Fit whole world">⌂</button></div>
+        <div class="legend"><span class="legend-title" id="legend-title">ELEVATION & LAND COVER</span><div class="legend-scale" id="legend-scale"></div><div class="legend-labels"><span id="legend-low">Ocean</span><span id="legend-high">Highlands</span></div></div>
+        <div class="map-footer"><span id="map-coordinates">Select a region to explore</span><span id="map-scale"></span></div>
+      </div>
+      <p class="map-description" id="map-description">Drag to explore · Scroll to zoom · Click the land for regional conditions. Climate values are relative indices.</p>
+      <p id="living-map-note" class="map-description living-map-note" hidden></p>
+      <p id="community-map-note" class="map-description living-map-note" hidden></p>
+      <p id="life-map-note" class="map-description living-map-note" hidden></p>
+      <div class="below-map">
+        <section class="inspector" aria-labelledby="region-heading"><div class="section-heading"><span class="eyebrow">ON THE GROUND</span><span id="region-index" class="muted"></span></div><h3 id="region-heading">Every place shapes a story.</h3><p id="region-description" class="muted">Select a point on the map to see its biome, climate and capacity to support people.</p><dl id="region-facts" class="region-facts"></dl><div id="settlement-details"></div></section>
+        <section class="run-panel" aria-labelledby="run-heading">
+          <div class="section-heading"><span class="eyebrow">LET IT UNFOLD</span><span id="run-status" class="badge">Ready</span></div>
+          <h3 id="run-heading">A world with a life of its own.</h3><p id="run-description" class="muted">Run a bounded stretch of history. When it finishes, inspect the people and places it leaves behind.</p>
+          <div id="run-controls" class="run-controls" hidden><button type="button" id="stop-run" class="secondary" hidden>Stop &amp; save</button><button type="button" id="resume-run" class="primary" hidden>Resume run</button><button type="button" id="open-continue" class="secondary" hidden>Continue history</button></div>
+          <form id="continue-form" class="inline-form" hidden><p id="continue-context" class="help"></p><div class="field-row"><div class="field"><label for="continue-years">Additional years</label><input id="continue-years" type="number" min="1" max="5000" step="1" value="100" required></div><div class="field"><label for="continue-name">New chapter name <span class="optional">optional</span></label><input id="continue-name" type="text" maxlength="80" autocomplete="off"></div></div><div class="inline-actions"><button type="submit" id="continue-run" class="primary">Continue from saved year</button><button type="button" id="cancel-continue" class="secondary">Close</button></div></form>
+          <p id="job-action-message" class="help" role="status"></p>
+          <progress id="run-progress" max="100" value="0" hidden aria-label="Simulation progress"></progress><div id="run-results"></div>
+          <div id="story-tools" class="story-tools" hidden><div class="section-heading"><span class="eyebrow">A HISTORY WORTH KEEPING</span><span id="keep-badge" class="badge">Not kept</span></div><p id="keep-message" class="help">Keep this completed history for story and film work.</p><progress id="keep-progress" max="100" value="0" hidden aria-label="Saving verified history"></progress><div class="inline-actions"><button id="keep-history" type="button" class="primary">Keep for stories</button><button id="open-history" type="button" class="secondary" hidden>Read history</button></div></div>
+          <div id="recent-runs" class="recent-runs"></div>
+        </section>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <dialog id="library-dialog" class="workshop-dialog library-dialog" aria-labelledby="library-title">
+    <header class="dialog-heading"><div><p class="eyebrow">RETURN TO A WORLD</p><h2 id="library-title">Saved work</h2></div><button type="button" class="icon-button" data-close="library-dialog" aria-label="Close saved work">×</button></header>
+    <div class="library-tools"><label for="library-search">Find a world, run or settings</label><input id="library-search" type="search" placeholder="Search all saved work" autocomplete="off"><div class="library-tabs" aria-label="Saved work type"><button type="button" data-library-tab="jobs" aria-pressed="true">Runs</button><button type="button" data-library-tab="configs" aria-pressed="false">Settings</button><button type="button" data-library-tab="worlds" aria-pressed="false">Geography</button><button type="button" id="refresh-library" class="text-button">Refresh</button></div></div>
+    <p id="library-message" class="dialog-message" role="status"></p><div id="library-items" class="library-items"></div><button type="button" id="library-more" class="secondary more-button" hidden>Show more</button>
+  </dialog>
+  <dialog id="generation-dialog" class="workshop-dialog generation-dialog" aria-labelledby="generation-title">
+    <header class="dialog-heading"><div><p class="eyebrow">A DIFFERENT BEGINNING</p><h2 id="generation-title">Create geography</h2></div><button type="button" class="icon-button" data-close="generation-dialog" aria-label="Close geography creation">×</button></header>
+    <p class="dialog-intro">Create new land, waterways and biomes. You can set up its people and start a history once the geography is ready.</p>
+    <form id="generation-form"><div class="field"><label for="generation-name">World name <span class="optional">optional</span></label><input id="generation-name" type="text" maxlength="80" autocomplete="off" placeholder="Name this geography"></div><div class="field-row"><div class="field"><label for="generation-seed">Geography seed</label><input id="generation-seed" type="number" min="0" max="4294967295" step="1" value="42" required><p class="help">The same seed and generation settings reproduce the terrain.</p></div><div class="field"><label for="generation-size">Geographic detail</label><select id="generation-size"><option value="1024">Detailed · 1,024 × 1,024</option><option value="512">Medium · 512 × 512</option><option value="256">Small · 256 × 256</option><option value="128">Quick · 128 × 128</option></select></div></div><details class="advanced"><summary>Scale and tectonic plates</summary><div class="field-row"><div class="field"><label for="generation-plates">Tectonic plates</label><input id="generation-plates" type="number" min="2" max="50" step="1" value="10" required></div><div class="field"><label for="generation-scale">Kilometres per cell</label><input id="generation-scale" type="number" min="0.001" max="1000" step="0.001" value="1.25" required></div></div></details><p id="generation-span" class="help"></p><div class="inline-actions"><button type="submit" id="generate-world" class="primary">Create geography</button><button type="button" id="generation-use" class="secondary" hidden>Use this world</button></div></form>
+    <div class="generation-progress"><span id="generation-status" class="badge">Ready</span><p id="generation-message" class="help" role="status">Generation runs in the background. You can close this window while it works.</p><progress id="generation-progress" hidden aria-label="Geography generation in progress"></progress></div><div id="generation-history" class="recent-runs"></div>
+  </dialog>
+  <dialog id="history-dialog" class="workshop-dialog history-dialog" aria-labelledby="history-title">
+    <header class="dialog-heading"><div><p class="eyebrow">THE RECORD OF THIS WORLD</p><h2 id="history-title">History</h2></div><button type="button" class="icon-button" data-close="history-dialog" aria-label="Close history">×</button></header>
+    <p id="history-summary" class="dialog-intro"></p><div class="history-filters"><div class="field"><label for="history-search">Search loaded events</label><input id="history-search" type="search" placeholder="Find a place or event" autocomplete="off"></div><div class="field"><label for="history-type">Event type</label><select id="history-type"><option value="">All events</option></select></div></div><p id="history-message" class="dialog-message" role="status"></p><ol id="history-events" class="history-events"></ol><button id="history-more" type="button" class="secondary more-button" hidden>Load earlier events</button>
+  </dialog>
+  <dialog id="ecology-dialog" class="workshop-dialog ecology-dialog" aria-labelledby="ecology-title">
+    <header class="dialog-heading"><div><p class="eyebrow">THE LIVING LANDSCAPE</p><h2 id="ecology-title">Land, life &amp; food</h2></div><button type="button" class="icon-button" data-close="ecology-dialog" aria-label="Close living landscape">×</button></header>
+    <div class="evidence-toolbar"><div class="field"><label for="ecology-year">Recorded year</label><select id="ecology-year" disabled></select></div><button type="button" id="ecology-retry" class="secondary" hidden>Retry landscape</button></div>
+    <p id="ecology-message" class="dialog-message" role="status"></p>
+    <div id="ecology-content" class="evidence-scroll" hidden>
+      <p id="ecology-caption" class="help"></p>
+      <div class="evidence-toolbar"><div class="field"><label for="ecology-layer">Living map layer</label><select id="ecology-layer"></select></div><button type="button" id="ecology-fit" class="secondary">Fit world</button></div>
+      <div class="evidence-atlas"><canvas id="ecology-map" tabindex="0" role="img" aria-label="Recorded living landscape. Drag to pan, scroll or press plus and minus to zoom. Enter inspects the centre; Home fits the world."></canvas></div>
+      <div id="ecology-scale" class="ecology-scale"></div><p id="ecology-legend" class="help"></p>
+      <p class="help">Plants are cover fractions; wildlife and fish are abundance indices. These aggregate stocks do not count individual organisms.</p>
+      <p id="ecology-species-description" class="species-description" hidden></p>
+      <section class="evidence-section"><h3 id="ecology-region-title">Inspect the landscape</h3><dl id="ecology-region-facts" class="region-facts"></dl></section>
+      <section class="evidence-section"><h3>Fields, herds &amp; food stores</h3><div class="field"><label for="ecology-settlement">Recorded settlement</label><select id="ecology-settlement"></select></div><p id="ecology-settlement-note" class="help"></p>
+        <section id="ecology-response" class="response-card" aria-labelledby="ecology-response-heading" hidden><p class="eyebrow" id="ecology-response-heading">RECORDED SETTLEMENT RESPONSE</p><h4 id="ecology-response-label"></h4><p id="ecology-response-reason"></p><p id="ecology-response-year" class="help"></p><dl id="ecology-policy-facts" class="region-facts ecology-facts"></dl></section>
+        <dl id="ecology-settlement-facts" class="region-facts ecology-facts"></dl>
+      </section>
+      <section id="ecology-exchange" class="evidence-section" hidden><h3>Food exchange &amp; consumption</h3><p class="help">Rationing lowers planned consumption. Food deliberately forgone still counts toward unmet nutritional need.</p><dl id="ecology-exchange-facts" class="region-facts ecology-facts"></dl><p id="ecology-trade-note" class="help"></p><div id="ecology-trade-table" class="table-scroll" tabindex="0" role="region" aria-label="Recorded food transfers"><table class="ecology-trades"><thead><tr><th scope="col">Partner</th><th scope="col">Direction</th><th scope="col">Food</th><th scope="col">Transport loss</th><th scope="col">Payment</th></tr></thead><tbody id="ecology-trade-rows"></tbody></table></div></section>
+      <section id="ecology-biodiversity" class="evidence-section" hidden><h3>Regional species &amp; crop threats</h3><dl id="ecology-biodiversity-facts" class="region-facts ecology-facts"></dl><p id="ecology-local-species-note" class="help"></p><dl id="ecology-local-species" class="region-facts ecology-facts"></dl></section>
+    </div>
+  </dialog>
+  <dialog id="community-dialog" class="workshop-dialog community-dialog" aria-labelledby="community-title">
+    <header class="dialog-heading"><div><p class="eyebrow">THE LIFE OF A COMMUNITY</p><h2 id="community-title">Community &amp; traditions</h2></div><button type="button" class="icon-button" data-close="community-dialog" aria-label="Close community traditions">×</button></header>
+    <div class="evidence-toolbar"><div class="field"><label for="community-year">Recorded year</label><select id="community-year" disabled></select></div><div class="field"><label for="community-settlement">Community</label><select id="community-settlement" disabled></select></div></div>
+    <p id="community-message" class="dialog-message" role="status"></p><button id="community-retry" type="button" class="secondary evidence-retry" hidden>Retry community</button>
+    <div id="community-content" class="evidence-scroll" hidden>
+      <p id="community-caption" class="help"></p><h3 id="community-place-name" class="community-place-name"></h3><p id="community-place-note" class="help"></p>
+      <section id="community-factions" class="evidence-section" hidden><h3>Interests &amp; decisions</h3><p id="community-faction-note" class="help"></p><ul id="community-faction-list" class="community-factions evidence-list"></ul><div id="community-faction-decision"></div></section>
+      <details id="community-memories" class="community-disclosure evidence-section" hidden><summary>How this community remembers its past</summary><p id="community-memory-note" class="help"></p><div id="community-memory-list"></div></details>
+      <div class="evidence-columns">
+        <section id="community-rituals" class="evidence-section" hidden><h3>Rituals &amp; festivals</h3><p id="community-ritual-note" class="help"></p><ul id="community-ritual-list" class="evidence-list"></ul><div id="community-last-festival"></div></section>
+        <section id="community-breeding" class="evidence-section" hidden><h3>Fields &amp; herd traditions</h3><p id="community-breeding-note" class="help"></p><div id="community-breeding-list"></div></section>
+      </div>
+      <section id="community-site" class="evidence-section" hidden><h3>The place they call home</h3><div id="community-site-record"></div></section>
+      <details id="community-map-panel" class="community-disclosure evidence-section" hidden><summary>Locate this community</summary><div class="evidence-toolbar"><p class="help">Places in the recorded year. Community names remain listed above.</p><button id="community-fit" type="button" class="secondary">Fit world</button></div><div class="evidence-atlas community-atlas"><canvas id="community-map" tabindex="0" role="img" aria-label="Places in the recorded community year. Drag to pan; plus and minus zoom; Home fits the world."></canvas></div></details>
+    </div>
+  </dialog>
+  <dialog id="life-dialog" class="workshop-dialog life-dialog" aria-labelledby="life-title">
+    <header class="dialog-heading"><div><p class="eyebrow">LIVES IN A SHARED WORLD</p><h2 id="life-title">People &amp; obligations</h2></div><button type="button" class="icon-button" data-close="life-dialog" aria-label="Close people and obligations">×</button></header>
+    <div class="evidence-toolbar"><div class="field"><label for="life-year">Recorded year</label><select id="life-year" disabled></select></div><div class="field"><label for="life-settlement">Settlement</label><select id="life-settlement" disabled></select></div></div>
+    <p id="life-message" class="dialog-message" role="status"></p><button id="life-retry" type="button" class="secondary evidence-retry" hidden>Retry people &amp; obligations</button>
+    <div id="life-content" class="evidence-scroll" hidden>
+      <p id="life-caption" class="help"></p><h3 id="life-place-name" class="community-place-name"></h3><p id="life-place-note" class="help"></p>
+      <section id="life-households" class="evidence-section" hidden><h3>Households &amp; homecomings</h3><div id="life-households-records"></div></section>
+      <section id="life-homecoming" class="evidence-section" hidden><h3>Trying to get home</h3><div id="life-homecoming-records"></div></section>
+      <section id="life-obligations" class="evidence-section" hidden><h3>Aid &amp; obligations</h3><div id="life-obligations-records"></div></section>
+      <div class="evidence-columns">
+        <section id="life-leadership" class="evidence-section" hidden><h3>Leadership &amp; succession</h3><div id="life-leadership-records"></div></section>
+        <section id="life-construction" class="evidence-section" hidden><h3>Shared construction</h3><div id="life-construction-records"></div></section>
+      </div>
+      <section id="life-occupation" class="evidence-section" hidden><h3>Occupation &amp; loyalties</h3><div id="life-occupation-records"></div></section>
+      <section id="life-relationships" class="evidence-section" hidden><h3>Relationships &amp; memories</h3><div id="life-relationships-records"></div></section>
+        <section id="life-knowledge" class="evidence-section" hidden><h3>Knowledge, secrets &amp; rumors</h3><div id="life-knowledge-records"></div></section>
+      <details id="life-map-panel" class="community-disclosure evidence-section" hidden><summary>Locate this settlement</summary><div class="evidence-toolbar"><p id="life-location-note" class="help"></p><button id="life-fit" type="button" class="secondary">Fit world</button></div><div class="evidence-atlas life-atlas"><canvas id="life-map" tabindex="0" role="img" aria-label="Places in the recorded year. Drag to pan; plus and minus zoom; Home fits the world."></canvas></div></details>
+    </div>
+  </dialog>
+  <dialog id="why-dialog" class="workshop-dialog why-dialog" aria-labelledby="why-title">
+    <header class="dialog-heading"><div><p class="eyebrow">FOLLOW THE RECORDED EVIDENCE</p><h2 id="why-title">Why it happened</h2></div><button type="button" class="icon-button" data-close="why-dialog" aria-label="Close event explanation">×</button></header>
+    <p id="why-message" class="dialog-message" role="status"></p><button id="why-retry" type="button" class="secondary evidence-retry" hidden>Retry explanation</button>
+    <div id="why-content" class="evidence-scroll" hidden>
+      <p id="why-citation" class="history-citation"></p><p id="why-event" class="why-event-copy"></p><p id="why-summary" class="why-summary"></p><p id="why-circumstance" class="help"></p>
+      <section class="evidence-section"><h3>Recorded contributions</h3><ul id="why-contributions" class="evidence-list"></ul></section>
+      <section class="evidence-section"><h3>How the mechanism worked</h3><ul id="why-mechanisms" class="evidence-list"></ul></section>
+      <section class="evidence-section"><h3>Recorded causal links</h3><ul id="why-links" class="evidence-list"></ul></section>
+      <section id="why-accounts-section" class="evidence-section" hidden><h3>What people remembered</h3><p class="help">These are attributed beliefs. The factual source remains separate.</p><div id="why-accounts"></div></section>
+      <section id="why-references-section" class="evidence-section" hidden><h3>Accounts &amp; source references</h3><p class="help">References connect accounts, traditions and places to their sources; they do not establish causation.</p><ul id="why-references" class="evidence-list"></ul></section>
+      <div class="evidence-columns"><section class="evidence-section"><h3>People</h3><ul id="why-people" class="evidence-list"></ul></section><section class="evidence-section"><h3>Places</h3><ul id="why-places" class="evidence-list"></ul></section></div>
+      <div id="why-map-panel" hidden><div class="evidence-toolbar"><p id="why-map-caption" class="help"></p><button type="button" id="why-fit" class="secondary">Fit world</button></div><div class="evidence-atlas why-atlas"><canvas id="why-map" tabindex="0" role="img" aria-label="Places named in this recorded event. The same places are listed above. Drag to pan; plus and minus zoom; Home fits the world."></canvas></div></div>
+      <section class="evidence-section"><h3>Evidence limits</h3><ul id="why-notes" class="evidence-list help"></ul></section>
+    </div>
+  </dialog>
+  <dialog id="autopilot-dialog" class="workshop-dialog autopilot-dialog" aria-labelledby="autopilot-title">
+    <header class="dialog-heading"><div><p class="eyebrow">FROM A WORLD TO ITS STORIES</p><h2 id="autopilot-title">Autopilot</h2></div><button type="button" class="icon-button" data-close="autopilot-dialog" aria-label="Close Autopilot">×</button></header>
+    <div class="autopilot-scroll">
+      <div class="autopilot-topline"><p class="help">Set it in motion. Return to a kept history and the stories it produced.</p><button type="button" id="autopilot-new" class="text-button">New Autopilot</button></div>
+      <div class="autopilot-saved"><label for="autopilot-saved">Saved Autopilot runs</label><div class="autopilot-saved-row"><select id="autopilot-saved"><option value="">Choose a saved Autopilot</option></select><button type="button" id="autopilot-refresh" class="secondary">Refresh</button></div></div>
+      <form id="autopilot-form">
+        <p id="autopilot-draft" class="autopilot-draft"></p>
+        <div class="field"><label for="autopilot-name">History name <span class="optional">optional</span></label><input id="autopilot-name" type="text" maxlength="80" autocomplete="off" placeholder="Name the world you will return to"></div>
+        <div class="field-row"><div class="field"><label for="autopilot-mode">Starting geography</label><select id="autopilot-mode"><option value="generate">Generate a new world</option><option value="saved">Use the selected saved world</option></select></div><div class="field"><label for="autopilot-years">History duration · years</label><input id="autopilot-years" type="number" min="1" max="100000" step="1" value="1000" required></div></div>
+        <fieldset id="autopilot-geography"><legend>New geography</legend><div class="field-row"><div class="field"><label for="autopilot-seed">Geography seed</label><input id="autopilot-seed" type="number" min="0" max="4294967295" step="1" value="42" required></div><div class="field"><label for="autopilot-size">Geographic detail</label><select id="autopilot-size"><option value="1024">Detailed · 1,024 × 1,024</option><option value="512">Medium · 512 × 512</option><option value="256">Small · 256 × 256</option><option value="128">Quick · 128 × 128</option></select></div></div><details class="advanced"><summary>Scale and tectonic plates</summary><div class="field-row"><div class="field"><label for="autopilot-plates">Tectonic plates</label><input id="autopilot-plates" type="number" min="2" max="50" step="1" value="10" required></div><div class="field"><label for="autopilot-scale">Kilometres per cell</label><input id="autopilot-scale" type="number" min="0.001" max="1000" step="0.001" value="1.25" required></div></div></details></fieldset>
+        <div class="field-row"><div class="field"><label for="autopilot-hours">Time limit · hours</label><input id="autopilot-hours" type="number" min="0.016666666666666666" max="168" step="any" value="8" required></div><div class="field"><label for="autopilot-storage">Saved-data limit · GiB</label><input id="autopilot-storage" type="number" min="0.0009765625" max="1024" step="any" value="4" required></div></div>
+        <p class="help autopilot-limits-help">Limits apply across the whole Autopilot run. It pauses safely when a limit is reached. Saved data includes its files and history data. Sampling and the checkpoint needed to pause may exceed the limit. Database overhead, indexes, backups and filesystem metadata use additional space.</p>
+        <details class="advanced"><summary>Story selection</summary><div class="field-row"><div class="field"><label for="autopilot-candidates">Maximum story candidates</label><input id="autopilot-candidates" type="number" min="1" max="20" step="1" value="5" required></div><div class="field"><label for="autopilot-window">Story window · years</label><input id="autopilot-window" type="number" min="1" max="200" step="1" value="50" required></div></div></details>
+        <div class="inline-actions"><button type="submit" id="autopilot-start" class="primary">Start Autopilot <span aria-hidden="true">↗</span></button></div><p class="help autopilot-local">Continues after you close the browser. Uses local WorldEngine and the history database; story selection needs no model.</p>
+      </form>
+      <section id="autopilot-progress-panel" hidden aria-labelledby="autopilot-run-title">
+        <div class="section-heading"><h3 id="autopilot-run-title">Your world is unfolding.</h3><span id="autopilot-status" class="badge">Ready</span></div>
+        <ol id="autopilot-stages" class="autopilot-stages" aria-label="Autopilot stages"></ol>
+        <p id="autopilot-progress-text" class="autopilot-progress-text"></p><progress id="autopilot-year-progress" hidden aria-label="Current stage progress"></progress>
+        <dl id="autopilot-usage" class="autopilot-usage"></dl><p class="help autopilot-limits-help">Sampling and the checkpoint needed to pause may exceed the data limit. Database overhead, indexes, backups and filesystem metadata use additional space.</p>
+        <div class="inline-actions"><button id="autopilot-pause" type="button" class="secondary" hidden>Pause &amp; save</button><button id="autopilot-open-run" type="button" class="secondary" hidden>Open world &amp; history</button><button id="autopilot-open-report" type="button" class="primary" hidden>Read story report</button></div>
+        <form id="autopilot-resume-form" hidden><p class="help">Resume keeps the original world rules and recorded progress. Limits are totals for this run; increase them if more time or space is needed.</p><div class="field-row"><div class="field"><label for="autopilot-resume-hours">Total time limit · hours</label><input id="autopilot-resume-hours" type="number" min="0.016666666666666666" max="168" step="any" required></div><div class="field"><label for="autopilot-resume-storage">Total saved-data limit · GiB</label><input id="autopilot-resume-storage" type="number" min="0.0009765625" max="1024" step="any" required></div></div><button id="autopilot-resume" type="submit" class="primary">Resume Autopilot</button></form>
+      </section>
+      <p id="autopilot-message" class="dialog-message" role="status" aria-live="polite"></p>
+      <section id="autopilot-report" class="autopilot-report" hidden aria-labelledby="autopilot-report-title"><div class="section-heading"><h3 id="autopilot-report-title">The world you made</h3><a id="autopilot-report-download" download>Download report</a></div><p id="autopilot-report-summary"></p><div id="autopilot-world-changes"></div><p id="autopilot-report-notes" class="help"></p><ol id="autopilot-story-candidates" class="autopilot-story-candidates"></ol></section>
+    </div>
+  </dialog>
+  <script type="module" src="world.js"></script>
+</body>
+</html>
